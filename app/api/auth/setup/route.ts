@@ -23,11 +23,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Admin setup is not enabled." }, { status: 503 });
     }
 
-    const existingAdmin = await prisma.user.count({ where: { role: "ADMIN" } });
-    if (existingAdmin > 0) {
-      return NextResponse.json({ error: "Initial admin setup is already complete." }, { status: 409 });
-    }
-
     const body = await request.json();
     const suppliedSecret = typeof body.setupSecret === "string" ? body.setupSecret : "";
     const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -45,17 +40,24 @@ export async function POST(request: NextRequest) {
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await prisma.user.create({
-      data: { name, email, passwordHash, role: "ADMIN", isActive: true },
-      select: { id: true, name: true, email: true, role: true },
-    });
-
-    await prisma.auditLog.create({
-      data: { action: "INITIAL_ADMIN_CREATED", entityType: "USER", entityId: user.id, userId: user.id },
-    });
+    const user = await prisma.$transaction(async (tx) => {
+      const existingAdmin = await tx.user.count({ where: { role: "ADMIN" } });
+      if (existingAdmin > 0) throw new Error("INITIAL_ADMIN_ALREADY_EXISTS");
+      const created = await tx.user.create({
+        data: { name, email, passwordHash, role: "ADMIN", isActive: true },
+        select: { id: true, name: true, email: true, role: true },
+      });
+      await tx.auditLog.create({
+        data: { action: "INITIAL_ADMIN_CREATED", entityType: "USER", entityId: created.id, userId: created.id },
+      });
+      return created;
+    }, { isolationLevel: "Serializable" });
 
     return NextResponse.json({ status: "created", user }, { status: 201 });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === "INITIAL_ADMIN_ALREADY_EXISTS") {
+      return NextResponse.json({ error: "Initial admin setup is already complete." }, { status: 409 });
+    }
     return NextResponse.json({ error: "Unable to complete admin setup." }, { status: 500 });
   }
 }
