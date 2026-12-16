@@ -7,6 +7,10 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
+    const origin = request.headers.get("origin");
+    if (!origin || new URL(origin).origin !== request.nextUrl.origin) {
+      return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
+    }
     const body = await request.json();
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
