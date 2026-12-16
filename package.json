@@ -9,14 +9,16 @@
     "lint": "eslint .",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "admin:create": "node scripts/create-admin.mjs"
   },
   "dependencies": {
     "next": "15.5.27",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "lucide-react": "^0.468.0",
-    "@prisma/client": "^6.19.0"
+    "@prisma/client": "^6.19.0",
+    "bcryptjs": "^3.0.2"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
