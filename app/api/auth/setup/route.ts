@@ -11,6 +11,18 @@ function safeEqual(a: string, b: string) {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
+
+export async function GET() {
+  const secret = process.env.ADMIN_SETUP_SECRET;
+  return NextResponse.json({
+    setupEnabled: Boolean(secret && secret.length >= 32),
+    secretPresent: Boolean(secret),
+    secretLengthValid: Boolean(secret && secret.length >= 32),
+    environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "unknown",
+    branch: process.env.VERCEL_GIT_COMMIT_REF ?? null,
+  }, { headers: { "Cache-Control": "no-store, max-age=0" } });
+}
+
 export async function POST(request: NextRequest) {
   try {
     const origin = request.headers.get("origin");
