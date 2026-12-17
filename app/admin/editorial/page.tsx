@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function Page(){return <><div className="mcms-page-heading"><div><p className="mcms-kicker">M CINEMA / NEWSROOM</p><h1>Editorial control</h1><p>Manage homepage headlines, featured stories and editorial priorities.</p></div></div><section className="mcms-placeholder"><h2>Editorial control workspace</h2><p>This section is connected to the M CINEMA CMS navigation. Its data tools and workflows are being built on the independent M CINEMA database.</p><Link href="/admin">← Back to dashboard</Link></section></>}
