@@ -9,7 +9,7 @@ function StoryCard({story,label}:{story:any;label:string}){
 }
 function StorySection({title,stories,label,id}:{title:string;stories:any[];label:string;id:string}){
  if(!stories.length)return null;
- return <section id={id} className="home-editorial-section"><div className="section-head"><h2>{title}</h2><a href={"/"+id}>VIEW ALL ↗</a></div><div className="cards">{stories.map(story=><StoryCard key={story.id} story={story} label={label}/>)}</div></section>;
+ return <section id={id} className="home-editorial-section"><div className="section-head"><h2>{title}</h2><a href={"#"+id}>VIEW SECTION ↗</a></div><div className="cards">{stories.map(story=><StoryCard key={story.id} story={story} label={label}/>)}</div></section>;
 }
 export default async function Home(){
  const published={status:"PUBLISHED" as const};
