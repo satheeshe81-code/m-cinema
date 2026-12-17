@@ -22,9 +22,8 @@ export default async function Home(){
   prisma.article.findMany({where:{...published,trending:true},orderBy:{publishedAt:"desc"},take:4})
  ]);
  const hero=featured||latest[0]||null;
- const used=new Set(hero?[hero.id]:[]);
- const unique=(items:any[])=>items.filter(x=>{if(used.has(x.id))return false;used.add(x.id);return true;});
- const headlineStories=unique(headlines),topStories=unique(topPicks),trendingStories=unique(trending),latestStories=unique(latest);
+ // Editorial flags are independent: one story may appear in every section selected by the editor.
+ const headlineStories=headlines,topStories=topPicks,trendingStories=trending,latestStories=latest;
  return <><div className="topline"><span><b>THE CINEMA DESK</b> &nbsp; Malayalam cinema • Industry • Entertainment</span><span>INDEPENDENT CINEMA JOURNALISM</span></div>
  <header className="masthead"><div className="brand"><div className="brandmark">M</div><div><div className="brandname">M <span>CINEMA</span></div><div className="tagline">MOVIES. STORIES. BEYOND.</div></div></div><div className="mast-right">THE WORLD OF CINEMA, IN FOCUS</div></header>
  <nav className="nav">{nav.map((n,i)=><a key={n} href={i===0?"/":"#"+n.toLowerCase().replace(" ","-")}>{n}</a>)}</nav>
