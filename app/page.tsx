@@ -18,13 +18,12 @@ export default async function Home(){
   prisma.article.findMany({where:published,orderBy:{publishedAt:"desc"},take:30}),
   prisma.article.findMany({where:{...published,headline:true},orderBy:{publishedAt:"desc"},take:4}),
   prisma.article.findMany({where:{...published,breakingNews:true},orderBy:{publishedAt:"desc"},take:5}),
-  prisma.article.findMany({where:{...published,topPick:true},orderBy:{publishedAt:"desc"},take:4}),
+  prisma.article.findMany({where:{...published,topPick:true},orderBy:{publishedAt:"desc"},take:3}),
   prisma.article.findMany({where:{...published,trending:true},orderBy:{publishedAt:"desc"},take:4})
  ]);
- const hero=featured||allLatest.find(x=>!x.headline&&!x.trending&&!x.topPick&&!x.breakingNews)||allLatest[0]||null;
+ const hero=featured||headlines[0]||allLatest.find(x=>!x.headline&&!x.trending&&!x.topPick&&!x.breakingNews)||null;
  // Editorial placements are exclusive; flagged stories stay in their own section.
- const headlineStories=headlines;
- const topStories=topPicks.filter(x=>!x.headline&&!x.trending&&!x.breakingNews);
+ const topStories=topPicks.filter(x=>!x.headline&&!x.trending&&!x.breakingNews).slice(0,3);
  const trendingStories=trending.filter(x=>!x.headline&&!x.topPick&&!x.breakingNews);
  const latest=allLatest.filter(x=>!x.headline&&!x.trending&&!x.topPick&&!x.breakingNews);
  const latestStories=latest.filter(x=>x.id!==hero?.id&&!x.homepageFeatured).slice(0,12);
@@ -34,9 +33,7 @@ export default async function Home(){
  <main className="wrap">
  {breaking.length>0&&<section className="breaking-strip"><b>BREAKING</b><div>{breaking.map(x=><Link key={x.id} href={"/"+x.slug}>{x.titleMl}</Link>)}</div></section>}
  <div className="hero"><article className="hero-main">{hero?.featuredImage&&<img className="homepage-hero-image" src={hero.featuredImage} alt={hero.imageCaption||hero.titleMl}/>}<div className="hero-copy"><div className="eyebrow">{hero?(hero.homepageFeatured?"HOMEPAGE FEATURED · M CINEMA":"LATEST STORY · M CINEMA"):"THE BIG STORY · M CINEMA EXCLUSIVE"}</div><h1>{hero?<Link href={"/"+hero.slug}>{hero.titleMl}</Link>:<>Beyond the frame.<br/>Inside the world of cinema.</>}</h1><p>{hero?.excerptMl||"Stories that matter, voices that move cinema, and the films everyone will be talking about. Your premium destination for Malayalam cinema and beyond."}</p>{hero&&<Link href={"/"+hero.slug}>Read story ↗</Link>}</div></article>
- <div className="hero-side"><article className="side-story"><div><div className="eyebrow">IN FOCUS · INDUSTRY</div><h3>The people, passion and pulse behind the pictures</h3></div></article><article className="side-story"><div><div className="eyebrow">THE CONVERSATION</div><h3>Unfiltered voices from the world of films</h3></div></article></div></div>
- <StorySection title="Headlines" stories={headlineStories} label="HEADLINE" id="headlines"/>
- <StorySection title="Top Picks" stories={topStories} label="TOP PICK" id="top-picks"/>
+ <div className="hero-side">{topStories.map((story,index)=><Link className="top-pick-story" href={"/"+story.slug} key={story.id}>{story.featuredImage?<img src={story.featuredImage} alt={story.imageCaption||story.titleMl}/>:<div className="top-pick-placeholder"/>}<div><div className="eyebrow">TOP PICK {index+1}</div><h3>{story.titleMl}</h3><small>{story.publishedAt?new Date(story.publishedAt).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"M CINEMA"}</small></div></Link>)}</div></div>
  <StorySection title="Trending Now" stories={trendingStories} label="TRENDING" id="trending"/>
  <StorySection title="Latest Stories" stories={latestStories} label="LATEST" id="news"/>
  {latestStories.length===0&&!hero&&<p className="public-empty">New cinema stories will appear here after publication.</p>}
