@@ -1,0 +1,20 @@
+import {NextRequest,NextResponse} from "next/server";
+import {getSessionUser} from "@/lib/auth";
+import {prisma} from "@/lib/prisma";
+export const dynamic="force-dynamic";
+type Ctx={params:Promise<{id:string}>};
+export async function GET(_request:NextRequest,{params}:Ctx){const user=await getSessionUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});const {id}=await params;const article=await prisma.article.findUnique({where:{id},include:{author:{select:{name:true}}}});if(!article)return NextResponse.json({error:"Not found"},{status:404});if(user.role==="AUTHOR"&&article.authorId!==user.id)return NextResponse.json({error:"Forbidden"},{status:403});return NextResponse.json({article});}
+export async function PATCH(request:NextRequest,{params}:Ctx){
+ const user=await getSessionUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});
+ const origin=request.headers.get("origin");if(!origin||new URL(origin).origin!==request.nextUrl.origin)return NextResponse.json({error:"Origin rejected"},{status:403});
+ const {id}=await params;const current=await prisma.article.findUnique({where:{id}});if(!current)return NextResponse.json({error:"Not found"},{status:404});if(user.role==="AUTHOR"&&current.authorId!==user.id)return NextResponse.json({error:"Forbidden"},{status:403});
+ try{const b=await request.json();const data:Record<string,unknown>={};
+ for(const k of ["titleMl","titleEn","excerptMl","excerptEn","bodyMl","bodyEn","featuredImage","imageCaption","imageCredit","seoTitle","seoDescription"]){if(k in b)data[k]=typeof b[k]==="string"?b[k]:null;}
+ if(typeof b.slug==="string"&&b.slug.trim()){const slug=b.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"").slice(0,90);if(slug){const exists=await prisma.article.findFirst({where:{slug,id:{not:id}}});if(exists)return NextResponse.json({error:"This URL slug is already in use."},{status:409});data.slug=slug;}}
+ if(b.submitForReview===true){data.status="IN_REVIEW";}
+ if(user.role==="ADMIN"&&["APPROVED","REJECTED","PUBLISHED"].includes(b.status)){data.status=b.status;if(b.status==="PUBLISHED")data.publishedAt=new Date();}
+ const article=await prisma.article.update({where:{id},data:data as never});
+ await prisma.auditLog.create({data:{action:b.submitForReview===true?"SUBMITTED_FOR_REVIEW":"ARTICLE_UPDATED",entityType:"ARTICLE",entityId:id,articleId:id,userId:user.id}});
+ return NextResponse.json({article});
+ }catch{return NextResponse.json({error:"Could not update story."},{status:500});}
+}
