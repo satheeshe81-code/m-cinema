@@ -1,6 +1,6 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
-type Story={id:string;titleMl:string;titleEn:string|null;slug:string;excerptMl:string|null;excerptEn:string|null;bodyMl:string;bodyEn:string|null;status:string;imageCaption:string|null;imageCredit:string|null;seoTitle:string|null;seoDescription:string|null};
+type Story={id:string;titleMl:string;titleEn:string|null;slug:string;excerptMl:string|null;excerptEn:string|null;bodyMl:string;bodyEn:string|null;status:string;imageCaption:string|null;imageCredit:string|null;seoTitle:string|null;seoDescription:string|null;featuredImage:string|null};
 export default function StoryEditor({initial,canPublish=false}:{initial?:Story;canPublish?:boolean}){
  const [story,setStory]=useState({titleMl:initial?.titleMl||"",titleEn:initial?.titleEn||"",slug:initial?.slug||"",excerptMl:initial?.excerptMl||"",excerptEn:initial?.excerptEn||"",bodyMl:initial?.bodyMl||"",bodyEn:initial?.bodyEn||"",imageCaption:initial?.imageCaption||"",imageCredit:initial?.imageCredit||"",seoTitle:initial?.seoTitle||"",seoDescription:initial?.seoDescription||"",featuredImage:initial?.featuredImage||""});
  const [id,setId]=useState(initial?.id||"");const [status,setStatus]=useState(initial?.status||"UNSAVED");const [message,setMessage]=useState("Changes are not saved yet.");const [busy,setBusy]=useState(false);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);const latest=useRef(story);latest.current=story;
