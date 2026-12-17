@@ -48,6 +48,22 @@ model Article {
   excerptEn       String?       @db.Text
   bodyMl          String        @default("") @db.Text
   bodyEn          String?       @db.Text
+  bodyHtml        String        @default("") @db.Text
+  language        String        @default("ml")
+  categoryName    String?
+  subtitle        String?       @db.Text
+  bylineType      String?
+  byline          String?
+  tags            String[]      @default([])
+  storyHighlights String?       @db.Text
+  keywords        String[]      @default([])
+  noIndex         Boolean       @default(false)
+  noFollow        Boolean       @default(false)
+  homepageFeatured Boolean      @default(false)
+  headline        Boolean       @default(false)
+  breakingNews    Boolean       @default(false)
+  topPick         Boolean       @default(false)
+  trending        Boolean       @default(false)
   status          ArticleStatus @default(DRAFT)
   featuredImage   String?
   imageCaption    String?
