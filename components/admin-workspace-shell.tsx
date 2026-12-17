@@ -1,0 +1,7 @@
+"use client";
+import Link from "next/link";
+import type {ReactNode} from "react";
+const sections=[["Overview","/admin","⌂"],["Stories","/admin/stories","▤"],["Review queue","/admin/review","✓"],["Editorial control","/admin/editorial","✦"],["Rewrite article","/admin/rewrite","↻"],["Video management","/admin/videos","▷"],["Social publishing","/admin/social","◎"],["Media library","/admin/media","▧"],["Ads & placements","/admin/ads","▣"],["AI monitoring","/admin/monitoring","⌁"],["Analytics","/admin/analytics","◫"],["Newsroom settings","/admin/settings","⚙"]] as const;
+export default function AdminWorkspaceShell({children,user}:{children:ReactNode;user:{name:string;email:string;role:string}}){
+ return <div className="mcms-shell"><aside className="mcms-sidebar"><Link href="/admin" className="mcms-brand"><span className="mcms-mark">M</span><span><b>M CINEMA</b><small>EDITORIAL CMS</small></span></Link><div className="mcms-user"><b>{user.name}</b><span>{user.role} · {user.email}</span></div><nav className="mcms-nav" aria-label="CMS navigation">{sections.map(([label,href,icon])=><Link key={href} href={href} className="mcms-nav-link"><i>{icon}</i>{label}</Link>)}</nav><div className="mcms-sidebar-foot">MOVIES. STORIES. BEYOND.</div></aside><main className="mcms-main"><header className="mcms-topbar"><div><span>M CINEMA</span><b>/</b><span>EDITORIAL WORKSPACE</span></div><form action="/api/auth/logout" method="post"><button type="submit">Sign out ↗</button></form></header><div className="mcms-content">{children}</div></main></div>;
+}
