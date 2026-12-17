@@ -8,7 +8,8 @@ export async function PATCH(request:NextRequest,{params}:Ctx){
  const origin=request.headers.get("origin");if(!origin||new URL(origin).origin!==request.nextUrl.origin)return NextResponse.json({error:"Origin rejected"},{status:403});
  const {id}=await params;const current=await prisma.article.findUnique({where:{id}});if(!current)return NextResponse.json({error:"Not found"},{status:404});if(user.role==="AUTHOR"&&current.authorId!==user.id)return NextResponse.json({error:"Forbidden"},{status:403});
  try{const b=await request.json();const data:Record<string,unknown>={};
- for(const k of ["titleMl","titleEn","excerptMl","excerptEn","bodyMl","bodyEn","featuredImage","imageCaption","imageCredit","seoTitle","seoDescription"]){if(k in b)data[k]=typeof b[k]==="string"?b[k]:null;}
+ for(const k of ["titleMl","titleEn","excerptMl","excerptEn","bodyMl","bodyEn","featuredImage","imageCaption","imageCredit","seoTitle","seoDescription","bodyHtml","language","categoryName","subtitle","bylineType","byline","storyHighlights","canonicalUrl"]){if(k in b)data[k]=typeof b[k]==="string"?b[k]:null;}
+ for(const k of ["noIndex","noFollow","homepageFeatured","headline","breakingNews","topPick","trending"]){if(k in b)data[k]=!!b[k];} if(Array.isArray(b.tags))data.tags=b.tags.filter((x:unknown)=>typeof x==="string");if(Array.isArray(b.keywords))data.keywords=b.keywords.filter((x:unknown)=>typeof x==="string");
  if(typeof b.slug==="string"&&b.slug.trim()){const slug=b.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"").slice(0,90);if(slug){const exists=await prisma.article.findFirst({where:{slug,id:{not:id}}});if(exists)return NextResponse.json({error:"This URL slug is already in use."},{status:409});data.slug=slug;}}
  let action="ARTICLE_UPDATED";
  if(b.submitForReview===true){if(current.status==="PUBLISHED")return NextResponse.json({error:"Published stories cannot be submitted for review."},{status:409});data.status="IN_REVIEW";action="SUBMITTED_FOR_REVIEW";}
@@ -18,7 +19,7 @@ export async function PATCH(request:NextRequest,{params}:Ctx){
   if(b.reviewAction==="approve"){data.status="APPROVED";data.reviewerId=user.id;action="ARTICLE_APPROVED";}
   else if(b.reviewAction==="reject"){data.status="REJECTED";data.reviewerId=user.id;action="ARTICLE_REJECTED";}
   else if(b.reviewAction==="return"){data.status="DRAFT";data.reviewerId=user.id;action="ARTICLE_RETURNED";}
-  else if(b.reviewAction==="publish"){if(user.role!=="ADMIN")return NextResponse.json({error:"Only admins can publish."},{status:403});data.status="PUBLISHED";data.reviewerId=user.id;data.publishedAt=new Date();action="ARTICLE_PUBLISHED";}
+  else if(b.reviewAction==="publish"){if(user.role!=="ADMIN")return NextResponse.json({error:"Only admins can publish."},{status:403});data.status="PUBLISHED";data.reviewerId=user.id;data.publishedAt=new Date();action="ARTICLE_PUBLISHED";} else if(typeof b.reviewAction==="string"&&b.reviewAction.startsWith("schedule:")){if(user.role!=="ADMIN")return NextResponse.json({error:"Only admins can schedule publication."},{status:403});const dt=new Date(b.reviewAction.slice(9));if(Number.isNaN(dt.getTime())||dt.getTime()<=Date.now())return NextResponse.json({error:"Choose a future publish time."},{status:400});data.status="SCHEDULED";data.scheduledAt=dt;action="ARTICLE_SCHEDULED";}
   else return NextResponse.json({error:"Invalid review action."},{status:400});
  }
  const article=await prisma.article.update({where:{id},data:data as never});
