@@ -1,9 +1,8 @@
 import {NextRequest,NextResponse} from "next/server";
-import {getSessionUser} from "@/lib/auth";
-import {prisma} from "@/lib/prisma";
+import {getSessionUser} from "@/lib/auth";import {prisma} from "@/lib/prisma";
 export const dynamic="force-dynamic";
 type Ctx={params:Promise<{id:string}>};
-export async function GET(_request:NextRequest,{params}:Ctx){const user=await getSessionUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});const {id}=await params;const article=await prisma.article.findUnique({where:{id},include:{author:{select:{name:true}}}});if(!article)return NextResponse.json({error:"Not found"},{status:404});if(user.role==="AUTHOR"&&article.authorId!==user.id)return NextResponse.json({error:"Forbidden"},{status:403});return NextResponse.json({article});}
+export async function GET(_r:NextRequest,{params}:Ctx){const user=await getSessionUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});const {id}=await params;const article=await prisma.article.findUnique({where:{id},include:{author:{select:{name:true}},reviewer:{select:{name:true}}}});if(!article)return NextResponse.json({error:"Not found"},{status:404});if(user.role==="AUTHOR"&&article.authorId!==user.id)return NextResponse.json({error:"Forbidden"},{status:403});return NextResponse.json({article});}
 export async function PATCH(request:NextRequest,{params}:Ctx){
  const user=await getSessionUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});
  const origin=request.headers.get("origin");if(!origin||new URL(origin).origin!==request.nextUrl.origin)return NextResponse.json({error:"Origin rejected"},{status:403});
@@ -11,10 +10,19 @@ export async function PATCH(request:NextRequest,{params}:Ctx){
  try{const b=await request.json();const data:Record<string,unknown>={};
  for(const k of ["titleMl","titleEn","excerptMl","excerptEn","bodyMl","bodyEn","featuredImage","imageCaption","imageCredit","seoTitle","seoDescription"]){if(k in b)data[k]=typeof b[k]==="string"?b[k]:null;}
  if(typeof b.slug==="string"&&b.slug.trim()){const slug=b.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"").slice(0,90);if(slug){const exists=await prisma.article.findFirst({where:{slug,id:{not:id}}});if(exists)return NextResponse.json({error:"This URL slug is already in use."},{status:409});data.slug=slug;}}
- if(b.submitForReview===true){data.status="IN_REVIEW";}
- if(user.role==="ADMIN"&&["APPROVED","REJECTED","PUBLISHED"].includes(b.status)){data.status=b.status;if(b.status==="PUBLISHED")data.publishedAt=new Date();}
+ let action="ARTICLE_UPDATED";
+ if(b.submitForReview===true){if(current.status==="PUBLISHED")return NextResponse.json({error:"Published stories cannot be submitted for review."},{status:409});data.status="IN_REVIEW";action="SUBMITTED_FOR_REVIEW";}
+ if(typeof b.reviewAction==="string"){
+  if(user.role==="AUTHOR")return NextResponse.json({error:"Only editors can review stories."},{status:403});
+  if(current.status!=="IN_REVIEW")return NextResponse.json({error:"Only submitted stories can be reviewed."},{status:409});
+  if(b.reviewAction==="approve"){data.status="APPROVED";data.reviewerId=user.id;action="ARTICLE_APPROVED";}
+  else if(b.reviewAction==="reject"){data.status="REJECTED";data.reviewerId=user.id;action="ARTICLE_REJECTED";}
+  else if(b.reviewAction==="return"){data.status="DRAFT";data.reviewerId=user.id;action="ARTICLE_RETURNED";}
+  else if(b.reviewAction==="publish"){if(user.role!=="ADMIN")return NextResponse.json({error:"Only admins can publish."},{status:403});data.status="PUBLISHED";data.reviewerId=user.id;data.publishedAt=new Date();action="ARTICLE_PUBLISHED";}
+  else return NextResponse.json({error:"Invalid review action."},{status:400});
+ }
  const article=await prisma.article.update({where:{id},data:data as never});
- await prisma.auditLog.create({data:{action:b.submitForReview===true?"SUBMITTED_FOR_REVIEW":"ARTICLE_UPDATED",entityType:"ARTICLE",entityId:id,articleId:id,userId:user.id}});
+ await prisma.auditLog.create({data:{action,entityType:"ARTICLE",entityId:id,articleId:id,userId:user.id}});
  return NextResponse.json({article});
  }catch{return NextResponse.json({error:"Could not update story."},{status:500});}
 }
