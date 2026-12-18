@@ -178,3 +178,27 @@
   .hero-copy .eyebrow{font-size:8px!important}
   .hero-copy>a:last-child{font-size:9px!important;margin-top:6px!important}
 }
+
+
+/* Public editorial section pages */
+.section-page{min-height:58vh}
+.section-page-heading{padding:22px 0 28px;border-bottom:1px solid #ded9d1;margin-bottom:25px}
+.section-page-heading .eyebrow{margin:0 0 10px;color:var(--burgundy)}
+.section-page-heading h1{margin:0;color:var(--navy);font:700 clamp(30px,4vw,44px)/1.12 'Playfair Display',Georgia,serif}
+.section-page-heading>p:last-child{max-width:700px;margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.7}
+.section-story-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 20px}
+.section-story-card{min-width:0}
+.section-story-image{display:block;position:relative;overflow:hidden;aspect-ratio:16/10;background:#172536}
+.section-story-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
+.section-story-card:hover .section-story-image img{transform:scale(1.035)}
+.section-story-card .card-meta{margin:12px 0 7px}
+.section-story-card h2{margin:0;color:var(--navy);font:700 19px/1.35 'Playfair Display','Noto Sans Malayalam',Georgia,serif}
+.section-story-card h2 a:hover{color:var(--burgundy)}
+.section-story-card>p{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.65}
+.section-play{position:absolute;left:14px;bottom:14px;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--gold);border-radius:50%;background:#080f1cdd;color:var(--gold);font-size:13px}
+.section-empty{padding:70px 20px;text-align:center;background:#eeece7}
+.section-empty h2{margin:0;color:var(--navy);font:600 24px 'Playfair Display',Georgia,serif}
+.section-empty p{color:var(--muted);font-size:13px}
+.section-empty a{display:inline-block;margin-top:12px;color:var(--burgundy);font-size:11px;font-weight:800}
+@media(max-width:900px){.section-story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}}
+@media(max-width:600px){.section-page{padding-top:20px}.section-page-heading{padding:10px 0 20px;margin-bottom:18px}.section-story-grid{grid-template-columns:1fr;gap:22px}.section-story-card h2{font-size:18px}.section-story-image{aspect-ratio:16/9}}
