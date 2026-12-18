@@ -70,7 +70,7 @@ model Article {
   socialCaption   String?       @db.Text
   socialTags      String[]      @default([])
   status          ArticleStatus @default(DRAFT)
-  featuredImage   String?
+  imageVariants   Json?\n  featuredImage   String?
   imageCaption    String?
   imageCredit     String?
   seoTitle        String?
