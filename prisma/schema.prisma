@@ -66,6 +66,9 @@ model Article {
   topPickOrder    Int?
   trending        Boolean       @default(false)
   trendingOrder   Int?
+  socialTitle     String?       @db.Text
+  socialCaption   String?       @db.Text
+  socialTags      String[]      @default([])
   status          ArticleStatus @default(DRAFT)
   featuredImage   String?
   imageCaption    String?
