@@ -63,7 +63,9 @@ model Article {
   headline        Boolean       @default(false)
   breakingNews    Boolean       @default(false)
   topPick         Boolean       @default(false)
+  topPickOrder    Int?
   trending        Boolean       @default(false)
+  trendingOrder   Int?
   status          ArticleStatus @default(DRAFT)
   featuredImage   String?
   imageCaption    String?

@@ -18,8 +18,8 @@ export default async function Home(){
   prisma.article.findMany({where:published,orderBy:{publishedAt:"desc"},take:30}),
   prisma.article.findMany({where:{...published,headline:true},orderBy:{publishedAt:"desc"},take:4}),
   prisma.article.findMany({where:{...published,breakingNews:true},orderBy:{publishedAt:"desc"},take:5}),
-  prisma.article.findMany({where:{...published,topPick:true},orderBy:{publishedAt:"desc"},take:3}),
-  prisma.article.findMany({where:{...published,trending:true},orderBy:{publishedAt:"desc"},take:4})
+  prisma.article.findMany({where:{...published,topPick:true},orderBy:[{topPickOrder:"asc"},{publishedAt:"desc"}],take:3}),
+  prisma.article.findMany({where:{...published,trending:true},orderBy:[{trendingOrder:"asc"},{publishedAt:"desc"}],take:3})
  ]);
  const hero=featured||headlines[0]||allLatest.find(x=>!x.headline&&!x.trending&&!x.topPick&&!x.breakingNews)||null;
  // Editorial placements are exclusive; flagged stories stay in their own section.
