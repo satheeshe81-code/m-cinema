@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
-import {useRouter} from "next/navigation";\nimport ImageCropManager from "@/components/image-crop-manager";
+import {useRouter} from "next/navigation";
+import ImageCropManager from "@/components/image-crop-manager";
 type Story={id:string;titleMl:string;titleEn:string|null;slug:string;excerptMl:string|null;excerptEn:string|null;bodyMl:string;bodyEn:string|null;bodyHtml?:string;status:string;imageCaption:string|null;imageCredit:string|null;seoTitle:string|null;seoDescription:string|null;featuredImage:string|null;imageVariants?:{hero?:string;card?:string;square?:string;social?:string}|null;language?:string;categoryName?:string|null;subtitle?:string|null;bylineType?:string|null;byline?:string|null;tags?:string[];storyHighlights?:string|null;keywords?:string[];canonicalUrl?:string|null;noIndex?:boolean;noFollow?:boolean;homepageFeatured?:boolean;headline?:boolean;breakingNews?:boolean;topPick?:boolean;topPickOrder?:number|null;trending?:boolean;trendingOrder?:number|null};
 const categories=["News","Reviews","Interviews","Features","OTT","Box Office","Trailers","Gallery"];
 export default function StoryEditor({initial,canPublish=false}:{initial?:Story;canPublish?:boolean}){
