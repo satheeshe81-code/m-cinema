@@ -34,7 +34,7 @@ export default function ImageCropManager({src,onClose,onSaved}:{src:string;onClo
  return <div className="mc-crop-backdrop"><section className="mc-crop-modal">
   <header><div><h3>Crop Hero Image</h3><p>Choose the focal point. The same original image will be cropped into four formats.</p></div><button type="button" onClick={onClose} aria-label="Close">×</button></header>
   <div className="mc-crop-preview" onClick={e=>{const r=e.currentTarget.getBoundingClientRect();setX(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)));setY(Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100)));}}>
-   <img ref={imgRef} src={src} alt="Crop preview" style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:x+"% "+y+"%",transform:"scale("+zoom+")"}}/>
+   <img ref={imgRef} crossOrigin="anonymous" src={src} alt="Crop preview" style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:x+"% "+y+"%",transform:"scale("+zoom+")"}}/>
    <span className="mc-focal-point" style={{left:x+"%",top:y+"%"}}/>
   </div>
   <div className="mc-crop-controls"><label>Zoom <input type="range" min="1" max="3" step=".05" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/><b>{zoom.toFixed(2)}×</b><button type="button" onClick={()=>{setZoom(1);setX(50);setY(50);}}>Reset</button></label>
