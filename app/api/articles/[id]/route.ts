@@ -16,7 +16,6 @@ export async function PATCH(request:NextRequest,{params}:Ctx){
  if(typeof b.reviewAction==="string"){
   if(user.role==="AUTHOR")return NextResponse.json({error:"Only editors can review stories."},{status:403});
   if(b.reviewAction==="publish" && user.role!=="ADMIN")return NextResponse.json({error:"Only admins can publish stories."},{status:403});
-  if(b.reviewAction==="publish" && current.status==="ARCHIVED")return NextResponse.json({error:"Archived stories cannot be published. Restore the story first."},{status:409});
   if(b.reviewAction!=="publish" && (b.reviewAction.startsWith("schedule:") ? !["DRAFT","APPROVED","IN_REVIEW"].includes(current.status) : current.status!=="IN_REVIEW"))return NextResponse.json({error:"This story is not in a publishable review state."},{status:409});
   if(b.reviewAction==="approve"){data.status="APPROVED";data.reviewerId=user.id;action="ARTICLE_APPROVED";}
   else if(b.reviewAction==="reject"){data.status="REJECTED";data.reviewerId=user.id;action="ARTICLE_REJECTED";}
