@@ -1,1 +1,1 @@
-ALTER TABLE "Article" ADD COLUMN "imageVariants" JSONB;
+ALTER TABLE "Article" ADD COLUMN IF NOT EXISTS "imageVariants" JSONB;
