@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {prisma} from "@/lib/prisma";
 
-const nav=["Home","News","Reviews","Videos","OTT","Box Office","Interviews","Gallery"];
+const nav=[["Home","/"],["News","/news"],["Reviews","/reviews"],["Videos","/videos"],["OTT","/ott"],["Box Office","/box-office"],["Interviews","/interviews"],["Gallery","/gallery"]];
 export const dynamic="force-dynamic";
 
 function StoryCard({story,label}:{story:any;label:string}){
@@ -29,7 +29,7 @@ export default async function Home(){
  const latestStories=latest.filter(x=>x.id!==hero?.id&&!x.homepageFeatured).slice(0,12);
  return <><div className="topline"><span><b>THE CINEMA DESK</b> &nbsp; Malayalam cinema • Industry • Entertainment</span><span>INDEPENDENT CINEMA JOURNALISM</span></div>
  <header className="masthead"><div className="brand"><div className="brandmark">M</div><div><div className="brandname">M <span>CINEMA</span></div><div className="tagline">MOVIES. STORIES. BEYOND.</div></div></div><div className="mast-right">THE WORLD OF CINEMA, IN FOCUS</div></header>
- <nav className="nav">{nav.map((n,i)=><a key={n} href={i===0?"/":"#"+n.toLowerCase().replace(" ","-")}>{n}</a>)}</nav>
+ <nav className="nav">{nav.map(([label,href])=><Link key={href} href={href}>{label}</Link>)}</nav>
  <main className="wrap">
  {breaking.length>0&&<section className="breaking-strip"><b>BREAKING</b><div>{breaking.map(x=><Link key={x.id} href={"/"+x.slug}>{x.titleMl}</Link>)}</div></section>}
  <div className="hero"><article className="hero-main">{hero?.featuredImage&&<img className="homepage-hero-image" src={hero.featuredImage} alt={hero.imageCaption||hero.titleMl}/>}<div className="hero-copy"><div className="eyebrow">{hero?(hero.homepageFeatured?"HOMEPAGE FEATURED · M CINEMA":"LATEST STORY · M CINEMA"):"THE BIG STORY · M CINEMA EXCLUSIVE"}</div><h1>{hero?<Link href={"/"+hero.slug}>{hero.titleMl}</Link>:<>Beyond the frame.<br/>Inside the world of cinema.</>}</h1><p>{hero?.excerptMl||"Stories that matter, voices that move cinema, and the films everyone will be talking about. Your premium destination for Malayalam cinema and beyond."}</p>{hero&&<Link href={"/"+hero.slug}>Read story ↗</Link>}</div></article>
@@ -38,5 +38,5 @@ export default async function Home(){
  <StorySection title="Latest Stories" stories={latestStories} label="LATEST" id="news"/>
  {latestStories.length===0&&!hero&&<p className="public-empty">New cinema stories will appear here after publication.</p>}
  <section className="video-band"><div className="section-head"><h2>Watch on M Cinema</h2><a href="#videos">ALL VIDEOS ↗</a></div><div className="video-grid"><div className="video-tile"><span>Trailers, teasers & first looks</span></div><div className="video-tile"><span>On the red carpet</span></div><div className="video-tile"><span>Behind the scenes</span></div></div></section>
- </main><footer className="footer"><div><b>M CINEMA</b><p>MOVIES. STORIES. BEYOND.</p></div><div>News · Reviews · Videos · OTT · Box Office</div><div>© 2026 M CINEMA. All rights reserved.</div></footer><div className="mobilebar">{["HOME","NEWS","VIDEOS","OTT","MORE"].map(x=><a key={x} href="/">{x}</a>)}</div></>;
+ </main><footer className="footer"><div><b>M CINEMA</b><p>MOVIES. STORIES. BEYOND.</p></div><div>News · Reviews · Videos · OTT · Box Office</div><div>© 2026 M CINEMA. All rights reserved.</div></footer><div className="mobilebar">{[["HOME","/"],["NEWS","/news"],["VIDEOS","/videos"],["OTT","/ott"],["MORE","/gallery"]].map(([label,href])=><Link key={href} href={href}>{label}</Link>)}</div></>;
 }
